@@ -1,0 +1,37 @@
+# --- Gradle 相關 (自動生成的編譯檔) ---
+.gradle/
+build/
+/*/build/
+gradlew.bat
+
+# --- Android Studio / IntelliJ 相關 ---
+.idea/
+*.iml
+*.iws
+*.ipr
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+# --- 裝置與編譯快取 ---
+*.apk
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+
+# --- 系統相關 (Mac/Windows 暫存檔) ---
+.DS_Store
+Thumbs.db
+
+# --- 敏感資訊 (未來若有簽名金鑰) ---
+*.jks
+*.keystore
+*.p12
+google-services.json
+
+# --- 記錄檔 ---
+*.log
