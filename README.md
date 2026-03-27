@@ -1,6 +1,6 @@
-# `:app`
+# Module dependency graph
 
-## Module dependency graph
+## `:app`
 
 ```mermaid
 ---
