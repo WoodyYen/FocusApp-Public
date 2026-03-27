@@ -21,4 +21,15 @@ dependencyResolutionManagement {
 
 rootProject.name = "FocusApp"
 include(":app")
- 
+include(":core:data")
+include(":core:model")
+include(":core:common")
+include(":core:ui")
+include(":core:accessibility")
+include(":core:database")
+include(":core:datastore")
+include(":core:network")
+include(":feature:calendar")
+include(":feature:focus")
+include(":feature:space")
+include(":feature:settings")
