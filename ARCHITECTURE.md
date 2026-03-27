@@ -76,7 +76,15 @@ FocusApp 的運作嚴格遵守**單向資料流 (UDF)**：
 
 ---
 
-## 4. 團隊協作防呆指南 (Developer Guidelines)
+## 4. 全域編譯與版本控制策略 (Global Build Configuration)
+為貫徹 DRY (Don't Repeat Yourself) 原則，本專案採用 **「根目錄統一配置」** 策略。
+
+* **統一 SDK 與 Java 版本**：專案根目錄的 `build.gradle.kts` 已透過 `subprojects` 攔截器，將所有模組統一設定為 `compileSdk = 36`, `minSdk = 26`, 且強制 Java 與 Kotlin 編譯器皆使用 **Java 17**。
+* **子模組極簡化**：在新增任何 `:feature` 或 `:core` 模組時，其內部的 `build.gradle.kts` **嚴禁**重複宣告 `compileSdk` 或 `compileOptions`。
+    * **Android 模組**的 `android { ... }` 區塊只能留下 `namespace`。
+    * **純 Kotlin 模組**完全不需要 `android` 區塊，只需宣告 plugins 與 dependencies。
+
+## 5. 團隊協作防呆指南 (Developer Guidelines)
 
 為確保五人團隊不會將架構寫壞，請遵守以下「三不原則」：
 

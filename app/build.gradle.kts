@@ -5,17 +5,14 @@ plugins {
 }
 
 android {
-    namespace = "com.nekouibeam.focusapp" // 請確認這行跟原本的一致
-    compileSdk = 36
+    // 1. 唯一識別碼 (Namespace 與 ApplicationId)
+    namespace = "com.nekouibeam.focusapp"
 
     defaultConfig {
         applicationId = "com.nekouibeam.focusapp"
-        minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -30,15 +27,15 @@ android {
             )
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-    kotlinOptions {
-        jvmTarget = "1.8"
-    }
+
     buildFeatures {
         compose = true
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
     }
 }
 

@@ -15,7 +15,7 @@
     4. 家長/嚴格模式（設定與密碼鎖）。
 
 ## 2. 技術棧與版本 (Tech Stack & Versions)
-* **語言**：Kotlin 2.2.21
+* **語言**：Kotlin 2.2.21 (編譯目標 JVM 17)
 * **UI 框架**：Jetpack Compose (BOM: 2024.02.00, Material 3)
 * **架構模式**：Modern Android Architecture (UDF, Repository Pattern)
 * **依賴注入**：Dagger Hilt (2.51.1)
@@ -24,6 +24,7 @@
 * **本地設定儲存**：Preferences DataStore (1.0.0)
 * **遠端後端**：Firebase Realtime Database (BOM: 34.11.0)
 * **導航**：Compose Navigation
+* **編譯環境**：compileSdk = 36, minSdk = 26
 
 ## 3. 多模組架構 (Multi-Module Architecture)
 專案採用嚴格的三層式模組架構。**禁止任何反向依賴或跨 Feature 依賴。**
@@ -53,8 +54,9 @@
     * `:core:accessibility`：實作 `AccessibilityService`，偵測 `TYPE_WINDOW_STATE_CHANGED` 並根據 `FocusRepository` 的狀態執行跳轉攔截。
 
 ## 4. 開發規範與嚴格限制 (Strict Coding Conventions)
-1. **單向資料流 (UDF)**：ViewModel 必須將資料封裝為 `UiState` (sealed interface) 並透過 `StateFlow` 暴露給 Compose。UI 事件透過明確的 Event/Intent 傳遞給 ViewModel。
-2. **依賴注入優先**：所有的 ViewModel、Repository、Dao 都必須透過 Hilt 注入 (`@Inject`, `@HiltViewModel`, `@Module`)，禁止手動實例化。
-3. **沒有 XML**：除了 AndroidManifest 與必要的系統設定檔外，所有 UI 皆須使用 Jetpack Compose 撰寫。
-4. **資料來源隔離**：ViewModel 只能呼叫 Repository 的 Interface，不該知道資料是來自 Room 還是 Firebase。
-5. **時間格式**：所有與時間相關的資料，在 Model 層與 Database 層皆須以 `Long` (Timestamp, 毫秒) 儲存，僅在 UI 層進行格式化。
+1. **Gradle 極簡化 (極度重要)**：專案已在根目錄設定 `subprojects` 統一管理編譯版本 (compileSdk = 36, Java 17)。若要求你生成模組層級的 `build.gradle.kts`，**嚴禁**寫出 `compileSdk`, `minSdk`, `compileOptions`, 或 `jvmTarget`。Android 模組的 `android` 區塊只准保留 `namespace`，純 Kotlin 模組不准有 `android` 區塊。
+2. **單向資料流 (UDF)**：ViewModel 必須將資料封裝為 `UiState` (sealed interface) 並透過 `StateFlow` 暴露給 Compose。UI 事件透過明確的 Event/Intent 傳遞給 ViewModel。
+3. **依賴注入優先**：所有的 ViewModel、Repository、Dao 都必須透過 Hilt 注入 (`@Inject`, `@HiltViewModel`, `@Module`)，禁止手動實例化。
+4. **沒有 XML**：除了 AndroidManifest 與必要的系統設定檔外，所有 UI 皆須使用 Jetpack Compose 撰寫。
+5. **資料來源隔離**：ViewModel 只能呼叫 Repository 的 Interface，不該知道資料是來自 Room 還是 Firebase。
+6. **時間格式**：所有與時間相關的資料，在 Model 層與 Database 層皆須以 `Long` (Timestamp, 毫秒) 儲存，僅在 UI 層進行格式化。

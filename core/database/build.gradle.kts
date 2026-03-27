@@ -7,28 +7,6 @@ plugins {
 
 android {
     namespace = "com.nekouibeam.focusapp.core.database"
-    compileSdk = 34 // 修正為標準寫法
-
-    defaultConfig {
-        minSdk = 26 // 建議設為 26 (Android 8.0)，對現代 Java 時間格式支援度較好
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }
 
 dependencies {
