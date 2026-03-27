@@ -3,16 +3,17 @@ package com.nekouibeam.focusapp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
+// 記得 import 你們的 Theme (通常會自動生成在 ui.theme 資料夾下)
+// import com.nekouibeam.focusapp.ui.theme.FocusAppTheme
+import com.nekouibeam.focusapp.ui.FocusAppMainScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            // 這是一個臨時的畫面，確認 App 能跑起來
-            Text(text = "FocusApp 啟動成功！", modifier = Modifier.fillMaxSize())
+            // FocusAppTheme {
+            FocusAppMainScreen()
+            // }
         }
     }
 }

@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.nekouibeam.focusapp" // 請確認這行跟原本的一致
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.nekouibeam.focusapp"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
@@ -50,4 +50,8 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.navigation.compose)
+
+    // 👇 把特徵模組引進來！
+    implementation(project(":feature:calendar"))
 }

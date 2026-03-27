@@ -1,4 +1,4 @@
-package com.nekouibeam.feature.focus
+package com.nekouibeam.focusapp.feature.calendar
 
 import org.junit.Test
 

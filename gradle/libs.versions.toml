@@ -4,6 +4,7 @@ agp = "9.0.0"
 kotlin = "2.2.21"
 coreKtx = "1.12.0"
 lifecycleRuntimeKtx = "2.7.0"
+navigationCompose = "2.9.7"
 # UI 框架
 activityCompose = "1.8.2"
 composeBom = "2024.02.00"
@@ -22,6 +23,7 @@ jetbrainsKotlinJvm = "2.2.21"
 ksp = "2.2.21-2.0.5" # 請確保後面的號碼對應到官方發布支援 Kotlin 2.2.10 的 KSP 版本
 firebaseBom = "34.11.0"
 hilt = "2.51.1"
+coreKtxVersion = "1.18.0"
 
 [libraries]
 # Android 基礎
@@ -53,10 +55,13 @@ firebase-database = { group = "com.google.firebase", name = "firebase-database-k
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
 
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtxVersion" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version = "2.2.0" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 room-plugin = { id = "androidx.room", version.ref = "room" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
