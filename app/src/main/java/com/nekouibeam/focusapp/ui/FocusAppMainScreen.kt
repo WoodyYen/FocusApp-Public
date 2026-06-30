@@ -13,7 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
-import com.nekouibeam.focusapp.feature.calendar.CalendarScreen
+import com.nekouibeam.focusapp.feature.schedule.ScheduleScreen
 
 @Composable
 fun FocusAppMainScreen() {
@@ -43,7 +43,7 @@ fun FocusAppMainScreen() {
             composable(Screen.Settings.route) { PlaceholderScreen("設定與家長模式") }
             // 行事曆
             composable(Screen.Calendar.route) {
-                CalendarScreen() // 👉 這是來自 feature 模組的函數！
+                ScheduleScreen() // 👉 這是來自 feature 模組的函數！
             }
         }
     }
