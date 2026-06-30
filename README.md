@@ -1,149 +1,22 @@
-# Module dependency graph
+# FocusApp
 
-## `:app`
+FocusApp 是一款結合任務管理與強制專注機制的效率工具，旨在透過獎勵系統與應用程式管控，協助使用者（特別是家庭環境）建立良好的專注習慣。
 
-```mermaid
----
-config:
-  layout: elk
-  elk:
-    nodePlacementStrategy: SIMPLE
-    spacing:
-      nodeNode: 80
-      edgeNode: 40
-      edgeEdge: 30
----
-graph TB
-  subgraph :feature
-    direction TB
-    :feature:auth[auth]:::android-feature
-    :feature:schedule[schedule]:::android-feature
-    :feature:focus[focus]:::android-feature
-    :feature:rewards[rewards]:::android-feature
-    :feature:group[group]:::android-feature
-    :feature:app_management[app_management]:::android-feature
-    :feature:dashboard[dashboard]:::android-feature
-    :feature:settings[settings]:::android-feature
-  end
+## 🚀 核心功能
 
-  subgraph :core
-    direction TB
-    :core:accessibility[accessibility]:::android-library
-    :core:common[common]:::jvm-library
-    :core:data[data]:::android-library
-    :core:database[database]:::android-library
-    :core:datastore[datastore]:::android-library
-    :core:model[model]:::jvm-library
-    :core:network[network]:::android-library
-    :core:ui[ui]:::android-library
-    :core:ai[ai]:::jvm-library
-  end
+*   **行程與任務管理**：完整的任務清單 CRUD 功能，支援家長審核機制。
+*   **強制專注模式**：利用 AccessibilityService 攔截離開 App 的行為，確保使用者保持專注。
+*   **經濟獎勵系統**：引入「BABY 幣」與願望清單，結合 AI 建議建立激勵循環。
+*   **應用程式管控**：支援黑/白名單設定，精確管理可使用的應用程式。
+*   **角色綁定與同步**：支援家長與小孩角色連結，即時同步任務狀態與專注數據。
 
-  :app[app]:::android-application
+## 📚 專案文件
 
-  %% 隱形線條：強制 Feature 壓在 Core 上方
-  :feature:auth ~~~ :core:accessibility
-  :feature:focus ~~~ :core:common
-  :feature:settings ~~~ :core:database
+本專案提供以下文件供開發者與維護者參考：
 
-  %% ==========================================
-  %% 1. App 依賴 (負責將所有模組綁定，包含 Dagger Hilt 注入)
-  %% ==========================================
-  :app -.-> :core:data
-  :app -.-> :core:model
-  :app -.-> :core:ui
-  :app -.-> :core:common
-  :app -.-> :core:accessibility
-  :app -.-> :feature:auth
-  :app -.-> :feature:schedule
-  :app -.-> :feature:focus
-  :app -.-> :feature:rewards
-  :app -.-> :feature:group
-  :app -.-> :feature:app_management
-  :app -.-> :feature:dashboard
-  :app -.-> :feature:settings
-
-  %% ==========================================
-  %% 2. Feature 依賴 (UI 畫面需要資料、共用元件與工具)
-  %% ==========================================
-  :feature:auth -.-> :core:data
-  :feature:auth -.-> :core:model
-  :feature:auth -.-> :core:ui
-  :feature:auth -.-> :core:common
-
-  :feature:schedule -.-> :core:data
-  :feature:schedule -.-> :core:model
-  :feature:schedule -.-> :core:ui
-  :feature:schedule -.-> :core:common
-
-  :feature:focus -.-> :core:data
-  :feature:focus -.-> :core:model
-  :feature:focus -.-> :core:ui
-  :feature:focus -.-> :core:common
-
-  :feature:rewards -.-> :core:data
-  :feature:rewards -.-> :core:model
-  :feature:rewards -.-> :core:ui
-  :feature:rewards -.-> :core:common
-  :feature:rewards -.-> :core:ai
-
-  :feature:group -.-> :core:data
-  :feature:group -.-> :core:model
-  :feature:group -.-> :core:ui
-  :feature:group -.-> :core:common
-
-  :feature:app_management -.-> :core:data
-  :feature:app_management -.-> :core:model
-  :feature:app_management -.-> :core:ui
-  :feature:app_management -.-> :core:common
-
-  :feature:dashboard -.-> :core:data
-  :feature:dashboard -.-> :core:model
-  :feature:dashboard -.-> :core:ui
-  :feature:dashboard -.-> :core:common
-  :feature:dashboard -.-> :core:ai
-
-  :feature:settings -.-> :core:data
-  :feature:settings -.-> :core:model
-  :feature:settings -.-> :core:ui
-  :feature:settings -.-> :core:common
-
-  %% ==========================================
-  %% 3. Accessibility 特殊服務 (背景攔截器)
-  %% ==========================================
-  :core:accessibility -.-> :core:data
-  :core:accessibility -.-> :core:model
-  :core:accessibility -.-> :core:ui
-  :core:accessibility -.-> :core:common
-
-  %% ==========================================
-  %% 4. Data 層依賴 (Data 是大腦，負責協調各種資料來源)
-  %% ==========================================
-  :core:data -.-> :core:common
-  :core:data --> :core:database
-  :core:data --> :core:datastore
-  :core:data --> :core:model
-  :core:data --> :core:network
-
-  %% ==========================================
-  %% 5. 基礎建設層 (底層只認識模型與通用邏輯)
-  %% ==========================================
-  :core:database --> :core:model
-  :core:database -.-> :core:common
-
-  :core:datastore --> :core:model
-  :core:datastore -.-> :core:common
-
-  :core:network --> :core:model
-  :core:network -.-> :core:common
-
-  :core:ui --> :core:model
-  :core:ui -.-> :core:common
-
-classDef android-application fill:#CAFFBF,stroke:#000,stroke-width:2px,color:#000;
-classDef android-feature fill:#FFD6A5,stroke:#000,stroke-width:2px,color:#000;
-classDef android-library fill:#9BF6FF,stroke:#000,stroke-width:2px,color:#000;
-classDef android-test fill:#A0C4FF,stroke:#000,stroke-width:2px,color:#000;
-classDef jvm-library fill:#BDB2FF,stroke:#000,stroke-width:2px,color:#000;
-classDef unknown fill:#FFADAD,stroke:#000,stroke-width:2px,color:#000;
-```
+*   [ARCHITECTURE.md](./ARCHITECTURE.md) - 詳細的技術架構與模組設計說明。
+*   [DATABASE_DESIGN.md](./DATABASE_DESIGN.md) - 資料庫 Schema 與 Room 資料表設計。
+*   [DEVELOPER_GUIDE.md](./DEVELOPER_GUIDE.md) - 程式碼規範、開發環境設定與最佳實踐。
+*   [GIT_GUIDE.md](./GIT_GUIDE.md) - 團隊協作 Git 分支管理與 Commit 規範。
+*   [MODULE_DEPENDENCY_MAP.md](./MODULE_DEPENDENCY_MAP.md) - 專案多模組依賴關係圖解。
+*   [SYS_DOC_FORAI.md](./SYS_DOC_FORAI.md) - 專為 AI 助手準備的系統上下文與技術棧總覽。
