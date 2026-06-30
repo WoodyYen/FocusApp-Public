@@ -9,10 +9,11 @@
 * **專案目標**：結合任務管理與強制專注機制的效率工具。
 * **團隊規模**：5 人協作（高度依賴多模組開發以避免 Conflict）。
 * **核心功能**：
-    1. 行事曆與任務清單 (CRUD)。
+    1. 行程管理與任務清單 (CRUD)。
     2. 專注模式（利用 AccessibilityService 攔截離開 App 的行為）。
-    3. 多人專注虛擬空間（利用 Firebase 即時同步線上人數與狀態）。
-    4. 家長/嚴格模式（設定與密碼鎖）。
+    3. 任務與經濟系統 (BABY 幣、願望清單、家長審核)。
+    4. 應用程式管控 (黑/白名單)。
+    5. 關係綁定與狀態同步 (家長/小孩角色)。
 
 ## 2. 技術棧與版本 (Tech Stack & Versions)
 * **語言**：Kotlin 2.2.21 (編譯目標 JVM 17)
@@ -36,10 +37,14 @@
 * **負責**：ViewModel (State Holder) 與 Compose UI。
 * **限制**：僅能依賴 `:core:data`, `:core:ui`, `:core:model`, `:core:common`。**絕對禁止**互相依賴，也**禁止**直接依賴 database 或 network。
 * **模組列表**：
-    * `:feature:calendar`：任務清單與行事曆 UI。
+    * `:feature:auth`：註冊/登入與角色選擇。
+    * `:feature:schedule`：行程、任務清單與審核 UI。
     * `:feature:focus`：專注計時器與攔截警告畫面。
-    * `:feature:space`：線上虛擬自習室 UI。
-    * `:feature:settings`：設定與家長模式密碼驗證 UI。
+    * `:feature:rewards`：BABY 幣、願望清單與 AI 建議畫面。
+    * `:feature:group`：邀請與綁定關係 UI。
+    * `:feature:app_management`：應用程式黑白名單管控 UI。
+    * `:feature:dashboard`：統計圖表與 AI 動機分析 UI。
+    * `:feature:settings`：設定、帳號切換與解除綁定 UI。
 
 ### 🔵 Core 層 (Business Logic & Shared Resources)
 * **負責**：資料獲取、系統服務、共用元件。
@@ -47,9 +52,10 @@
     * `:core:model` (JVM Library)：存放純 Data Class (如 `Task`, `FocusSession`)。**不含任何 Android 依賴。所有模組皆依賴它。**
     * `:core:common` (JVM Library)：時間轉換、日誌等純邏輯工具。
     * `:core:ui`：共用的 Compose 主題 (Theme)、元件 (Components)。
-    * `:core:database`：Room Entities, DAOs, Database Setup。
+    * `:core:database`：Room DAOs 與 Database Setup。
     * `:core:datastore`：DataStore preferences (如儲存 PIN 碼)。
     * `:core:network`：Firebase 連線實作。
+    * `:core:ai` (JVM Library)：AI 建議幣值與數據分析邏輯。
     * `:core:data`：**唯一對外暴露的資料窗口**。包含 `TaskRepository`, `FocusRepository` 等。它負責協調 database, datastore 與 network，並將資料轉換為 model 提供給 Feature 層。
     * `:core:accessibility`：實作 `AccessibilityService`，偵測 `TYPE_WINDOW_STATE_CHANGED` 並根據 `FocusRepository` 的狀態執行跳轉攔截。
 

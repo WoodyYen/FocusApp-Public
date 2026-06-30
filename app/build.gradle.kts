@@ -50,5 +50,12 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
 
     // 👇 把特徵模組引進來！
-    implementation(project(":feature:calendar"))
+    implementation(project(":feature:schedule"))
+    implementation(project(":feature:focus"))
+    implementation(project(":feature:auth"))
+    implementation(project(":feature:group"))
+    implementation(project(":feature:rewards"))
+    implementation(project(":feature:app_management"))
+    implementation(project(":feature:dashboard"))
+    implementation(project(":feature:settings"))
 }

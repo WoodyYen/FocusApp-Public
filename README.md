@@ -16,10 +16,14 @@ config:
 graph TB
   subgraph :feature
     direction TB
-    :feature:calendar[calendar]:::android-feature
+    :feature:auth[auth]:::android-feature
+    :feature:schedule[schedule]:::android-feature
     :feature:focus[focus]:::android-feature
+    :feature:rewards[rewards]:::android-feature
+    :feature:group[group]:::android-feature
+    :feature:app_management[app_management]:::android-feature
+    :feature:dashboard[dashboard]:::android-feature
     :feature:settings[settings]:::android-feature
-    :feature:space[space]:::android-feature
   end
 
   subgraph :core
@@ -32,15 +36,15 @@ graph TB
     :core:model[model]:::jvm-library
     :core:network[network]:::android-library
     :core:ui[ui]:::android-library
+    :core:ai[ai]:::jvm-library
   end
 
   :app[app]:::android-application
 
   %% 隱形線條：強制 Feature 壓在 Core 上方
-  :feature:calendar ~~~ :core:accessibility
+  :feature:auth ~~~ :core:accessibility
   :feature:focus ~~~ :core:common
   :feature:settings ~~~ :core:database
-  :feature:space ~~~ :core:network
 
   %% ==========================================
   %% 1. App 依賴 (負責將所有模組綁定，包含 Dagger Hilt 注入)
@@ -50,33 +54,59 @@ graph TB
   :app -.-> :core:ui
   :app -.-> :core:common
   :app -.-> :core:accessibility
-  :app -.-> :feature:calendar
+  :app -.-> :feature:auth
+  :app -.-> :feature:schedule
   :app -.-> :feature:focus
+  :app -.-> :feature:rewards
+  :app -.-> :feature:group
+  :app -.-> :feature:app_management
+  :app -.-> :feature:dashboard
   :app -.-> :feature:settings
-  :app -.-> :feature:space
 
   %% ==========================================
   %% 2. Feature 依賴 (UI 畫面需要資料、共用元件與工具)
   %% ==========================================
-  :feature:calendar -.-> :core:data
-  :feature:calendar -.-> :core:model
-  :feature:calendar -.-> :core:ui
-  :feature:calendar -.-> :core:common
+  :feature:auth -.-> :core:data
+  :feature:auth -.-> :core:model
+  :feature:auth -.-> :core:ui
+  :feature:auth -.-> :core:common
+
+  :feature:schedule -.-> :core:data
+  :feature:schedule -.-> :core:model
+  :feature:schedule -.-> :core:ui
+  :feature:schedule -.-> :core:common
 
   :feature:focus -.-> :core:data
   :feature:focus -.-> :core:model
   :feature:focus -.-> :core:ui
   :feature:focus -.-> :core:common
 
+  :feature:rewards -.-> :core:data
+  :feature:rewards -.-> :core:model
+  :feature:rewards -.-> :core:ui
+  :feature:rewards -.-> :core:common
+  :feature:rewards -.-> :core:ai
+
+  :feature:group -.-> :core:data
+  :feature:group -.-> :core:model
+  :feature:group -.-> :core:ui
+  :feature:group -.-> :core:common
+
+  :feature:app_management -.-> :core:data
+  :feature:app_management -.-> :core:model
+  :feature:app_management -.-> :core:ui
+  :feature:app_management -.-> :core:common
+
+  :feature:dashboard -.-> :core:data
+  :feature:dashboard -.-> :core:model
+  :feature:dashboard -.-> :core:ui
+  :feature:dashboard -.-> :core:common
+  :feature:dashboard -.-> :core:ai
+
   :feature:settings -.-> :core:data
   :feature:settings -.-> :core:model
   :feature:settings -.-> :core:ui
   :feature:settings -.-> :core:common
-
-  :feature:space -.-> :core:data
-  :feature:space -.-> :core:model
-  :feature:space -.-> :core:ui
-  :feature:space -.-> :core:common
 
   %% ==========================================
   %% 3. Accessibility 特殊服務 (背景攔截器)
@@ -116,10 +146,4 @@ classDef android-library fill:#9BF6FF,stroke:#000,stroke-width:2px,color:#000;
 classDef android-test fill:#A0C4FF,stroke:#000,stroke-width:2px,color:#000;
 classDef jvm-library fill:#BDB2FF,stroke:#000,stroke-width:2px,color:#000;
 classDef unknown fill:#FFADAD,stroke:#000,stroke-width:2px,color:#000;
-
-%% App deps: index 4..12
-linkStyle 4,5,6,7,8,9,10,11,12 stroke:#FF3B30,stroke-width:2px;
-
-%% Feature deps: index 13..28
-linkStyle 13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28 stroke:#007AFF,stroke-width:2px;
 ```
