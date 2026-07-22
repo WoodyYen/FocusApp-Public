@@ -16,7 +16,7 @@
     5. 關係綁定與狀態同步 (家長/小孩角色)。
 
 ## 2. 技術棧與版本 (Tech Stack & Versions)
-* **語言**：Kotlin 2.2.21 (編譯目標 JVM 17)
+* **語言**：Kotlin 2.2.21 (編譯目標 JVM 17，Gradle 執行環境透過 Toolchain 指定為 JDK 21)
 * **UI 框架**：Jetpack Compose (BOM: 2024.02.00, Material 3)
 * **架構模式**：Modern Android Architecture (UDF, Repository Pattern)
 * **依賴注入**：Dagger Hilt (2.51.1)
@@ -60,7 +60,7 @@
     * `:core:accessibility`：實作 `AccessibilityService`，偵測 `TYPE_WINDOW_STATE_CHANGED` 並根據 `FocusRepository` 的狀態執行跳轉攔截。
 
 ## 4. 開發規範與嚴格限制 (Strict Coding Conventions)
-1. **Gradle 極簡化 (極度重要)**：專案已在根目錄設定 `subprojects` 統一管理編譯版本 (compileSdk = 36, Java 17)。若要求你生成模組層級的 `build.gradle.kts`，**嚴禁**寫出 `compileSdk`, `minSdk`, `compileOptions`, 或 `jvmTarget`。Android 模組的 `android` 區塊只准保留 `namespace`，純 Kotlin 模組不准有 `android` 區塊。
+1. **Gradle 極簡化 (極度重要)**：專案已在根目錄設定 `subprojects` 統一管理編譯版本 (compileSdk = 36, Java 17)。執行環境已透過 **Gradle Daemon Toolchain** 與 **Foojay Resolver** 自動化管理。若要求你生成模組層級的 `build.gradle.kts`，**嚴禁**寫出 `compileSdk`, `minSdk`, `compileOptions`, 或 `jvmTarget`。Android 模組的 `android` 區塊只准保留 `namespace`，純 Kotlin 模組不准有 `android` 區塊。
 2. **單向資料流 (UDF)**：ViewModel 必須將資料封裝為 `UiState` (sealed interface) 並透過 `StateFlow` 暴露給 Compose。UI 事件透過明確的 Event/Intent 傳遞給 ViewModel。
 3. **依賴注入優先**：所有的 ViewModel、Repository、Dao 都必須透過 Hilt 注入 (`@Inject`, `@HiltViewModel`, `@Module`)，禁止手動實例化。
 4. **沒有 XML**：除了 AndroidManifest 與必要的系統設定檔外，所有 UI 皆須使用 Jetpack Compose 撰寫。

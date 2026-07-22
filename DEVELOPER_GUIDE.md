@@ -34,7 +34,10 @@
 2. **極簡化配置**：當你開啟各模組的 `build.gradle.kts` 時，你會發現內容很少。
     * **禁止**：手動在子模組寫 `compileSdk`, `minSdk`, `targetSdk` 或 Java 版本。
     * **原因**：根目錄的 `build.gradle.kts` 已經透過 `subprojects` 自動幫所有模組設定好了。
-    * **如果你要加新 Library**：請先去 `libs.versions.toml` 定義，再到你的模組內 `implementation(libs.xxx)`。
+3. **JDK 自動化管理 (Toolchain)**：
+    * 我們啟用了 **Gradle Daemon Toolchain**。你**不需要**手動在 Android Studio 設定中選擇 Gradle JDK 版本。
+    * 系統會根據 `gradle/gradle-daemon-jvm.properties` 自動下載或選取 **JDK 21** 來執行編譯，確保所有人的環境完全一致。
+4. **如果你要加新 Library**：請先去 `libs.versions.toml` 定義，再到你的模組內 `implementation(libs.xxx)`。
 
 ---
 
