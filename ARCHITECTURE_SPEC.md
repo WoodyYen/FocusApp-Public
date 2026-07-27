@@ -1,8 +1,8 @@
 # FocusApp 開發架構書（ARCHITECTURE_SPEC）
 
 ```yaml
-doc_version: "2.2"
-last_updated: "2026-07-06"
+doc_version: "2.3"
+last_updated: "2026-07-22"
 audience: ["AI coding agents", "human developers"]
 language: "zh-TW (identifiers in English)"
 supersedes: ["SYS_DOC_FORAI.md", "DATABASE_DESIGN.md"]
@@ -300,32 +300,70 @@ REDEEMED 為終態。
 規則 BR-023: 兌換願望前必須檢查 balance ≥ costCoins，不足時拒絕並回報錯誤。
 ```
 
-### 4.8 實體關係總表
+### 4.8 Schedule（排程模板） [PLANNED]
+
+| 欄位 | 型別 | 約束 | 說明 |
+| :--- | :--- | :--- | :--- |
+| id | String | PK, push key | |
+| childId | String | FK, INDEXED | 關聯到小孩 |
+| createdBy | String | FK → User.userId | 家長或小孩建立 |
+| title | String | NOT NULL, ≤ 50 字 | 行程名稱 |
+| startHour / startMinute | Int | 0-23 / 0-59 | 開始時間（鬧鐘式） |
+| endHour / endMinute | Int | 0-23 / 0-59 | 結束時間 |
+| repeatDays | String | 逗號分隔 | 週期重複（如 "MON,WED"），空為單次 |
+| specificDate | Long? | nullable | 單次行程日期 |
+| isEnabled | Boolean | default true | 鬧鐘式開關 |
+| requiresFocus | Boolean | default false | true 時觸發專注模式 |
+| defaultBonus | Int? | nullable | 家長設定之預設獎勵 |
+| createdAt / updatedAt | Long | NOT NULL | |
+
+### 4.9 ScheduleRecord（每次行程紀錄） [PLANNED]
+
+| 欄位 | 型別 | 約束 | 說明 |
+| :--- | :--- | :--- | :--- |
+| id | String | PK, push key | |
+| scheduleId | String | FK, INDEXED | 對應的排程模板 |
+| date | Long | NOT NULL | 發生日期（epoch ms） |
+| status | RecordStatus | enum PENDING / COMPLETED / VERIFIED | 狀態 |
+| bonus | Int? | nullable | 繼承 defaultBonus，可調 |
+| isBonusApproved | Boolean | default false | 家長審核狀態 |
+| isBonusDistributed | Boolean | default false | |
+| extraBonus | Int? | nullable | 事後追加 |
+| isExtraBonusDistributed | Boolean | default false | |
+| createdAt | Long | NOT NULL | |
+
+狀態機：`PENDING → [小孩完成] → COMPLETED → [家長驗收] → VERIFIED（發放 Bonus）`
+
+### 4.10 實體關係總表
 
 | 關係 | 基數 | 實作方式 |
 | :--- | :--- | :--- |
 | User(PARENT) — Relationship | 1 : * | Relationship.parentId |
 | User(CHILD) — Relationship | 1 : * | Relationship.childId（家長與小孩為 M : N，經 Relationship 中介） |
 | User(CHILD) — Task | 1 : * | Task.childId |
+| User(CHILD) — Schedule | 1 : * | Schedule.childId |
 | User(CHILD) — FocusSession | 1 : * | FocusSession.childId |
 | User(CHILD) — AppRule | 1 : * | AppRule.childId |
 | User(CHILD) — Wish | 1 : * | Wish.childId |
 | User(CHILD) — CoinTransaction | 1 : * | CoinTransaction.childId |
 | Task — FocusSession | 0..1 : * | FocusSession.taskId（nullable） |
+| Schedule — ScheduleRecord | 1 : * | ScheduleRecord.scheduleId |
 | Wish — CoinTransaction | 1 : 0..1 | REDEEMED 時產生一筆負向交易，refId = Wish.id |
 
-### 4.9 Mermaid ER（機器可讀）
+### 4.11 Mermaid ER（機器可讀）
 
 ```mermaid
 erDiagram
     USER ||--o{ RELATIONSHIP : "as parent"
     USER ||--o{ RELATIONSHIP : "as child"
     USER ||--o{ TASK : owns
+    USER ||--o{ SCHEDULE : owns
     USER ||--o{ FOCUS_SESSION : owns
     USER ||--o{ APP_RULE : "governed by"
     USER ||--o{ WISH : proposes
     USER ||--o{ COIN_TRANSACTION : "ledger of"
     TASK |o--o{ FOCUS_SESSION : "focused via"
+    SCHEDULE ||--o{ SCHEDULE_RECORD : "generates"
     WISH |o--o| COIN_TRANSACTION : "redeem debits"
 
     RELATIONSHIP {
@@ -380,6 +418,35 @@ erDiagram
         string refId "nullable"
         long createdAt
     }
+    SCHEDULE {
+        string id PK
+        string childId FK
+        string createdBy FK
+        string title
+        int startHour
+        int startMinute
+        int endHour
+        int endMinute
+        string repeatDays
+        long specificDate "nullable"
+        boolean isEnabled
+        boolean requiresFocus
+        int defaultBonus "nullable"
+        long createdAt
+        long updatedAt
+    }
+    SCHEDULE_RECORD {
+        string id PK
+        string scheduleId FK
+        long date
+        enum status "PENDING|COMPLETED|VERIFIED"
+        int bonus "nullable"
+        boolean isBonusApproved
+        boolean isBonusDistributed
+        int extraBonus "nullable"
+        boolean isExtraBonusDistributed
+        long createdAt
+    }
 ```
 
 ---
@@ -399,6 +466,8 @@ erDiagram
     .indexOn: ["parentId", "childId"]
 
 /tasks/{childId}/{taskId}                                  [PLANNED]
+/schedules/{childId}/{scheduleId}                          [PLANNED]
+/schedule_records/{childId}/{recordId}                     [PLANNED]
 /focus_sessions/{childId}/{sessionId}                      [PLANNED]
 /app_rules/{childId}/{ruleId}                              [PLANNED]
 /wishes/{childId}/{wishId}                                 [PLANNED]
@@ -445,6 +514,26 @@ CREATE TABLE tasks (
     isDirty INTEGER NOT NULL DEFAULT 0   -- SYNC-001 待重送標記
 );
 CREATE INDEX idx_tasks_child ON tasks(childId);
+
+CREATE TABLE schedules (
+    id TEXT PRIMARY KEY, childId TEXT NOT NULL, createdBy TEXT NOT NULL,
+    title TEXT NOT NULL, startHour INTEGER NOT NULL, startMinute INTEGER NOT NULL,
+    endHour INTEGER NOT NULL, endMinute INTEGER NOT NULL, repeatDays TEXT NOT NULL,
+    specificDate INTEGER, isEnabled INTEGER NOT NULL DEFAULT 1,
+    requiresFocus INTEGER NOT NULL DEFAULT 0, defaultBonus INTEGER,
+    createdAt INTEGER NOT NULL, updatedAt INTEGER NOT NULL,
+    isDirty INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_schedules_child ON schedules(childId);
+
+CREATE TABLE schedule_records (
+    id TEXT PRIMARY KEY, scheduleId TEXT NOT NULL, date INTEGER NOT NULL,
+    status TEXT NOT NULL, bonus INTEGER, isBonusApproved INTEGER NOT NULL DEFAULT 0,
+    isBonusDistributed INTEGER NOT NULL DEFAULT 0, extraBonus INTEGER,
+    isExtraBonusDistributed INTEGER NOT NULL DEFAULT 0, createdAt INTEGER NOT NULL,
+    isDirty INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_records_schedule ON schedule_records(scheduleId);
 
 -- focus_sessions / app_rules / wishes / coin_transactions 同構，
 -- 欄位對應第 4 節實體定義，皆含 isDirty 欄位（coin_transactions 除外，僅追加）。
@@ -637,6 +726,7 @@ CONV-008 DI 強制: ViewModel、Repository、DataSource、DAO 一律經 Hilt 注
 | DEV-005 | `TaskEntity.isCompleted: Boolean` | `Task.status` 四態狀態機（TODO/IN_PROGRESS/DONE/VERIFIED） | Boolean 無法表達「小孩完成、待家長驗收」的中間態，驗收發幣流程（BR-020）需要 |
 | DEV-006 | 綁定流程為「邀請碼」（SYS_DOC :feature:group「邀請」） | Email 邀請流程：家長輸入小孩 email、小孩確認（WF-001） | 產品需求變更（2026-07 定案）；已實作（IMPLEMENTED） |
 | DEV-007 | 「Firebase 是 SSOT」（DATABASE_DESIGN §2） | 分層 SSOT：讀取以 Room 為準、寫入衝突以 Firebase + updatedAt 為準（§3.1、SYNC-001/002） | 原句與同文件 §3 的 offline-first 流程矛盾；本文件精確化，資料流本身不變 |
+| DEV-008 | 行程與任務混合為單一 `Task` 實體 | 拆分為 `Schedule` (鬧鐘式排程) 與 `Task` (懸賞/無時間要求)，並新增 `ScheduleRecord` 追蹤單次行程執行狀態 | 行程有重複週期、時間段需求，任務則無，拆開後語意與操作權限更清晰 (2026-07-22 更新) |
 
 舊文件中**沒有**、由本文件新增的設計：Relationship 含 parentEmail/childEmail（兒童辨識邀請者）、
 `/user_emails` 索引、Wish/CoinTransaction/FocusSession 的完整 schema、狀態機轉移禁令、

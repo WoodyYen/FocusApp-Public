@@ -23,6 +23,8 @@ jetbrainsKotlinJvm = "2.2.21"
 ksp = "2.2.21-2.0.5" # 請確保後面的號碼對應到官方發布支援 Kotlin 2.2.10 的 KSP 版本
 firebaseBom = "34.11.0"
 hilt = "2.51.1"
+hiltNavigationCompose = "1.2.0"
+lifecycleRuntimeCompose = "2.7.0"
 coreKtxVersion = "1.18.0"
 
 [libraries]
@@ -54,7 +56,9 @@ firebase-database = { group = "com.google.firebase", name = "firebase-database-k
 # Hilt 依賴注入
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
+hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 
+androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleRuntimeCompose" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtxVersion" }
 
