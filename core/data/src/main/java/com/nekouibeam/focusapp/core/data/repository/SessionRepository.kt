@@ -4,8 +4,10 @@ import com.nekouibeam.focusapp.core.model.RelationshipStatus
 import com.nekouibeam.focusapp.core.model.RelationshipType
 import com.nekouibeam.focusapp.core.model.UserRole
 import com.nekouibeam.focusapp.core.model.UserSession
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,12 +21,17 @@ interface SessionRepository {
 
     /** 完成註冊：建立本機帳號（只需要名字）並設為目前使用的帳號。 */
     suspend fun register(name: String): Result<Unit>
+
+    /** 重設所有資料並清除 Session。 */
+    suspend fun fullReset(): Result<Unit>
 }
 
 @Singleton
 class DefaultSessionRepository @Inject constructor(
     private val accountRepository: AccountRepository,
-    private val relationshipRepository: RelationshipRepository
+    private val relationshipRepository: RelationshipRepository,
+    private val activeAccountDataSource: com.nekouibeam.focusapp.core.datastore.UserSessionDataSource,
+    private val database: com.nekouibeam.focusapp.core.database.FocusAppDatabase
 ) : SessionRepository {
 
     override val session: Flow<UserSession> = combine(
@@ -48,5 +55,12 @@ class DefaultSessionRepository @Inject constructor(
     override suspend fun register(name: String): Result<Unit> = runCatching {
         accountRepository.createAccount(name)
         Unit
+    }
+
+    override suspend fun fullReset(): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            database.clearAllTables()
+            activeAccountDataSource.clearAll()
+        }
     }
 }

@@ -31,20 +31,20 @@
 專案採用嚴格的三層式模組架構。**禁止任何反向依賴或跨 Feature 依賴。**
 
 ### 🟢 App 層 (The Glue)
-* `:app`：包含 `MainActivity`、全局 Navigation Graph、Hilt `@HiltAndroidApp` 初始化。
+* `:app` [PARTIALLY IMPLEMENTED]：包含 `MainActivity` (含 @AndroidEntryPoint)、`FocusApplication` (含 @HiltAndroidApp)、全局 Navigation Graph。
 
 ### 🟠 Feature 層 (UI & Presentation)
 * **負責**：ViewModel (State Holder) 與 Compose UI。
 * **限制**：僅能依賴 `:core:data`, `:core:ui`, `:core:model`, `:core:common`。**絕對禁止**互相依賴，也**禁止**直接依賴 database 或 network。
 * **模組列表**：
-    * `:feature:auth`：註冊/登入與角色選擇。
+    * `:feature:auth` [PARTIALLY IMPLEMENTED]：簡易註冊流與啟動攔截。
     * `:feature:schedule`：行程、任務清單與審核 UI。
     * `:feature:focus`：專注計時器與攔截警告畫面。
     * `:feature:rewards`：BABY 幣、願望清單與 AI 建議畫面。
-    * `:feature:group`：邀請與綁定關係 UI。
+    * `:feature:group` [PARTIALLY IMPLEMENTED]：邀請與綁定關係 UI，含開發者測試工具。
     * `:feature:app_management`：應用程式黑白名單管控 UI。
     * `:feature:dashboard`：統計圖表與 AI 動機分析 UI。
-    * `:feature:settings`：設定、帳號切換與解除綁定 UI。
+    * `:feature:settings` [PARTIALLY IMPLEMENTED]：資料庫重設、設定與解除綁定 UI。
 
 ### 🔵 Core 層 (Business Logic & Shared Resources)
 * **負責**：資料獲取、系統服務、共用元件。

@@ -20,9 +20,9 @@ FocusApp 採用 Google 官方推薦的 **現代 Android 架構 (Modern Android A
 * **`:app`**
     * **角色**：專案的總樞紐與入口。
     * **職責**：
-        1. 透過 `MainActivity` 啟動應用。
+        1. 透過 `MainActivity` 啟動應用，並作為 Hilt `@AndroidEntryPoint`。
         2. 管理全局的 **Navigation (導航圖)**，負責將使用者從 `:feature:auth` (登入) 帶往 `:feature:schedule` (行程) 或 `:feature:focus` (專注)。
-        3. 負責 Dagger Hilt 依賴注入的頂層組裝。
+        3. 負責 Dagger Hilt 依賴注入的頂層組裝 (`FocusApplication`)。
     * **依賴規則**：依賴所有的 `:feature` 與 `:core` 模組，但本身不包含任何具體的業務邏輯。
 
 ### 🟧 功能畫面層 (Feature Layer)

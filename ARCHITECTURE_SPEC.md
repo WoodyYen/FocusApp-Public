@@ -40,7 +40,7 @@ FocusApp 是一款**親子專注力管理 Android App**。家長與小孩各自�
 Phase-L（現行，純本地）:
   單機模式。App 安裝於小孩的裝置；家長於同一台裝置輸入 PIN 進入家長模式，
   進行任務指派、驗收、AppRule 設定與願望審核。角色切換 = PIN 閘門（BR-014）。
-  :feature:group 的跨裝置綁定於此階段封存（程式碼保留，路由不掛載）。
+  :feature:group 的跨裝置綁定已解除封存，目前用於本地多帳號模擬測試。
 
 Phase-C（雲端同步啟用後）:
   雙裝置模式。家長與小孩各自的裝置經 Firebase 即時同步，
@@ -76,15 +76,15 @@ SDK 版本：`compileSdk = 36`、`minSdk = 26`、`targetSdk = 36`。compileSdk �
 ### 2.1 模組清單
 
 ```
-:app                    組裝層：NavHost、Application、Hilt 根
-:feature:auth           角色選擇與 PIN 閘門        [Phase-L 關鍵路徑]
-:feature:group          親子綁定                  [IMPLEMENTED, Phase-L 封存]
+:app                    組裝層：NavHost、Application、Hilt 根 [IMPLEMENTED]
+:feature:auth           角色選擇與 PIN 閘門        [簡易實作, Phase-L 關鍵路徑]
+:feature:group          親子綁定                  [IMPLEMENTED, 已整合]
 :feature:schedule       任務與行事曆              [骨架, Phase-L 優先]
 :feature:focus          專注模式計時              [骨架, Phase-L 優先]
 :feature:rewards        BABY 幣與願望             [骨架, Phase-L 優先]
 :feature:app_management App 黑白名單管控          [骨架, Phase-L 優先]
 :feature:dashboard      家長儀表板（統計圖表 + AI 動機分析）[骨架]
-:feature:settings       設定（帳號切換、解除綁定）[骨架]
+:feature:settings       設定（帳號重設、切換）    [簡易實作, 骨架]
 :core:model             純 Kotlin domain model（JVM Library）[IMPLEMENTED]
 :core:common            共用工具：時間轉換、日誌（JVM Library）[骨架]
 :core:ui                Theme 與共用 Compose 元件 [PLANNED]
@@ -554,6 +554,7 @@ CREATE INDEX idx_records_schedule ON schedule_records(scheduleId);
 | Key | 型別 | 說明 | 狀態 |
 | :--- | :--- | :--- | :--- |
 | `user_id` | String | UUID，首次啟動產生 | IMPLEMENTED |
+| `active_account_id` | String | 目前作為哪個帳號使用（本機模擬用） | IMPLEMENTED |
 | `user_role` | String | UserRole.name | IMPLEMENTED |
 | `user_email` | String | 已於遠端登記成功的 email | IMPLEMENTED |
 | `parent_pin_hash` | String | SHA-256(pin + salt) 十六進位 | PLANNED |
