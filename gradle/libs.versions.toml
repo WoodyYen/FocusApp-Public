@@ -1,18 +1,18 @@
-[versions]
-# 核心 SDK 與 插件
+﻿[versions]
+# ?詨? SDK ???辣
 agp = "9.0.0"
 kotlin = "2.2.21"
 coreKtx = "1.12.0"
 lifecycleRuntimeKtx = "2.7.0"
 navigationCompose = "2.9.7"
-# UI 框架
+# UI 獢
 activityCompose = "1.8.2"
 composeBom = "2024.02.00"
-# 核心功能
-room = "2.7.0-alpha13"
+# ?詨??
+room = "2.8.4"
 datastore = "1.0.0"
 retrofit = "2.9.0"
-# 併發與非同步
+# 雿萇???郊
 coroutines = "1.7.3"
 junit = "4.13.2"
 junitVersion = "1.3.0"
@@ -20,7 +20,7 @@ espressoCore = "3.7.0"
 appcompat = "1.7.1"
 material = "1.13.0"
 jetbrainsKotlinJvm = "2.2.21"
-ksp = "2.2.21-2.0.5" # 請確保後面的號碼對應到官方發布支援 Kotlin 2.2.10 的 KSP 版本
+ksp = "2.2.21-2.0.5" # 隢Ⅱ靽??Ｙ??Ⅳ撠??啣??寧撣??Kotlin 2.2.10 ??KSP ?
 firebaseBom = "34.11.0"
 hilt = "2.60.1"
 hiltNavigationCompose = "1.2.0"
@@ -28,15 +28,20 @@ lifecycleRuntimeCompose = "2.7.0"
 coreKtxVersion = "1.18.0"
 
 [libraries]
-# Android 基礎
+# Android ?箇?
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
-# Compose UI (用於 core:ui 與 feature 模組)
+# Compose UI (?冽 core:ui ??feature 璅∠?)
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
-# 資料層 (用於 core:database, core:network)
+androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+# 蝢斤???剁?Canvas ?鼓?孕?押???
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+androidx-compose-animation = { group = "androidx.compose.animation", name = "animation" }
+# 鞈?撅?(?冽 core:database, core:network)
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-datastore = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
@@ -46,14 +51,14 @@ androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "j
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
-# Room 的編譯器 (必須加)
+# Room ?楊霅臬 (敹???
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 
 # Firebase
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-database = { group = "com.google.firebase", name = "firebase-database-ktx" }
 
-# Hilt 依賴注入
+# Hilt 靘陷瘜典
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
 hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }

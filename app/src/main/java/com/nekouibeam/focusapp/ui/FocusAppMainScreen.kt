@@ -1,4 +1,4 @@
-package com.nekouibeam.focusapp.ui
+﻿package com.nekouibeam.focusapp.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -12,38 +12,51 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.hilt.navigation.compose.hiltViewModel
 
 import com.nekouibeam.focusapp.feature.schedule.ScheduleRoute
+import com.nekouibeam.focusapp.feature.group.GroupRoute
+import com.nekouibeam.focusapp.feature.auth.AuthScreen
+import com.nekouibeam.focusapp.feature.settings.SettingsRoute
+import com.nekouibeam.focusapp.feature.group.GroupViewModel
+import com.nekouibeam.focusapp.feature.group.GroupUiState
 
 @Composable
 fun FocusAppMainScreen() {
     val navController = rememberNavController()
 
+    val groupViewModel: GroupViewModel = hiltViewModel()
+    val uiState by groupViewModel.uiState.collectAsStateWithLifecycle()
+
+    val isRegistered = when (val state = uiState) {
+        is GroupUiState.Content -> state.myAccountId.isNotEmpty()
+        else -> false
+    }
+
     Scaffold(
         bottomBar = { FocusBottomBar(navController) }
     ) { innerPadding ->
-        // NavHost 負責根據路由切換畫面
-        NavHost(
-            navController = navController,
-            startDestination = Screen.Home.route,
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            // 首頁 (專注頁面)
-            composable(Screen.Home.route) {
-                HomeScreen(
-                    onNavigateToCalendar = { navController.navigate(Screen.Calendar.route) },
-                    onToggleFocusMode = { println("🚀 切換專注模式被點擊了！") }
-                )
+        Box(modifier = Modifier.fillMaxSize()) {
+            NavHost(
+                navController = navController,
+                startDestination = Screen.Home.route,
+                modifier = Modifier.padding(innerPadding)
+            ) {
+                composable(Screen.Home.route) {
+                    HomeScreen(
+                        onNavigateToCalendar = { navController.navigate(Screen.Calendar.route) },
+                        onToggleFocusMode = { println("🚀 切換專注模式被點擊了！") }
+                    )
+                }
+                composable(Screen.Space.route) { GroupRoute() }
+                composable(Screen.Achievement.route) { PlaceholderScreen("成就頁面") }
+                composable(Screen.Settings.route) { SettingsRoute() }
+                composable(Screen.Calendar.route) { ScheduleRoute() }
             }
-            // 家庭群組
-            composable(Screen.Group.route) { PlaceholderScreen("家庭群組 (家長與小孩關係、收發訊息)") }
-            // 成就
-            composable(Screen.Achievement.route) { PlaceholderScreen("成就頁面") }
-            // 設定
-            composable(Screen.Settings.route) { PlaceholderScreen("設定與家長模式") }
-            // 行事曆
-            composable(Screen.Calendar.route) {
-                ScheduleRoute() // 👉 從 feature:schedule 模組注入 ViewModel
+
+            if (!isRegistered) {
+                AuthScreen()
             }
         }
     }
@@ -92,7 +105,6 @@ fun FocusBottomBar(navController: NavHostController) {
                 selected = currentRoute == screen.route,
                 onClick = {
                     navController.navigate(screen.route) {
-                        // 避免在導航堆疊中累積太多相同的頁面
                         popUpTo(navController.graph.findStartDestination().id) {
                             saveState = true
                         }

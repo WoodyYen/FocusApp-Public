@@ -27,6 +27,8 @@
 ### 🟨 `:core:datastore` (本地設定與角色)
 使用 **Preferences DataStore**。
 * **關鍵 Key**：
+    * `user_id`: 全域唯一的裝置識別碼。
+    * `active_account_id`: 目前正在模擬的帳號 ID。
     * `user_role`: 儲存 `PARENT` 或 `CHILD`。
     * `is_focus_mode`: 紀錄當前是否意外中斷專注（用於當機後恢復）。
     * `parent_pin`: 儲存家長模式的四位數加密字串。
@@ -75,7 +77,34 @@
 
 ---
 
-## ⚠️ 禁止事項
-*   **禁止**在 `:feature` 模組中引入 Firebase 或 Room 的 SDK。
-*   **禁止**直接在 ViewModel 寫 SQL 或 Firebase Reference。
-*   **禁止**在 `:core:model` 中出現任何資料庫相關的註解（如 `@Entity`），Model 必須保持純潔。
+## 5. 目前已實作之資料表欄位 (Current Database Schema)
+
+### 🟦 Room 資料表 (SQLite)
+
+#### **accounts (AccountEntity)**
+| 欄位 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `accountId` | String | 主鍵 (PK)，隨機產生的 6 位數 ID |
+| `name` | String | 使用者名稱 |
+| `createdAt` | Long | 建立時間 (Timestamp) |
+
+#### **relationships (RelationshipEntity)**
+| 欄位 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `id` | String | 主鍵 (PK)，UUID |
+| `fromAccountId` | String | 邀請發送者 ID (Index) |
+| `fromAccountName` | String | 邀請發送者名稱 |
+| `toAccountId` | String | 邀請接收者 ID (Index) |
+| `toAccountName` | String | 邀請接收者名稱 |
+| `type` | String | 關係類型 (CHILD / FRIEND) |
+| `status` | String | 關係狀態 (PENDING / ACCEPTED / REJECTED) |
+| `createdAt` | Long | 建立時間 (Timestamp) |
+
+### 🟨 DataStore 鍵值 (Key-Value)
+| Key | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `user_id` | String | 裝置唯一識別碼 (UUID) |
+| `active_account_id` | String | 當前登入/活動中的帳號 ID |
+| `user_role` | String | 使用者角色 (PARENT / CHILD) |
+| `is_focus_mode` | Boolean | 是否處於專注模式 |
+| `parent_pin` | String | 家長模式 PIN 碼 (SHA-256 Hash) |

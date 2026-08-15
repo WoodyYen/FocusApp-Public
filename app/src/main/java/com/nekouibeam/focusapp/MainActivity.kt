@@ -1,16 +1,16 @@
-package com.nekouibeam.focusapp
+﻿package com.nekouibeam.focusapp
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.nekouibeam.focusapp.ui.FocusAppMainScreen
 import dagger.hilt.android.AndroidEntryPoint
-
+import com.nekouibeam.focusapp.ui.FocusAppMainScreen
 import androidx.compose.material3.MaterialTheme
-
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+// 記得 import 你們的 Theme (通常會自動生成在 ui.theme 資料夾下)
+// import com.nekouibeam.focusapp.ui.theme.FocusAppTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
-                // 使用 Surface 確保有正確的背景顏色與基礎容器
+                // 雿輻 Surface 蝣箔??迤蝣箇??憿?蝷捆??
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -29,3 +29,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
