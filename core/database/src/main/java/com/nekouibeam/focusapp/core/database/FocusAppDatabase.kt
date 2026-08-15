@@ -1,4 +1,4 @@
-﻿package com.nekouibeam.focusapp.core.database
+package com.nekouibeam.focusapp.core.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -18,7 +18,7 @@ import com.nekouibeam.focusapp.core.database.entity.RelationshipEntity
         AccountEntity::class,
         RelationshipEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class FocusAppDatabase : RoomDatabase() {

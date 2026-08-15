@@ -1,4 +1,4 @@
-﻿package com.nekouibeam.focusapp.ui
+package com.nekouibeam.focusapp.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*

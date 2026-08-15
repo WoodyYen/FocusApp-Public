@@ -1,4 +1,4 @@
-﻿package com.nekouibeam.focusapp.core.database.di
+package com.nekouibeam.focusapp.core.database.di
 
 import android.content.Context
 import androidx.room.Room
@@ -25,7 +25,7 @@ object DatabaseModule {
             context,
             FocusAppDatabase::class.java,
             "focus_app.db"
-        ).build()
+        ).fallbackToDestructiveMigration().build()
 
     @Provides
     fun provideScheduleDao(db: FocusAppDatabase): ScheduleDao = db.scheduleDao()

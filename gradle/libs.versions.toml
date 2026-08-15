@@ -1,4 +1,4 @@
-﻿[versions]
+[versions]
 # ?詨? SDK ???辣
 agp = "9.0.0"
 kotlin = "2.2.21"

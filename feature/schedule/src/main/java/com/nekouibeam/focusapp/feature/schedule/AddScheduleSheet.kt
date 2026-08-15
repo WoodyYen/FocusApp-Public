@@ -15,6 +15,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.nekouibeam.focusapp.core.model.ScheduleDayOfWeek
 
+import java.util.Locale
+
+/**
+ * 新增行程的 BottomSheet
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddScheduleSheet(
@@ -26,10 +31,14 @@ fun AddScheduleSheet(
     var startMinute by remember { mutableIntStateOf(0) }
     var endHour by remember { mutableIntStateOf(16) }
     var endMinute by remember { mutableIntStateOf(0) }
-    var selectedDays by remember { mutableStateOf(setOf(
-        ScheduleDayOfWeek.MONDAY, ScheduleDayOfWeek.TUESDAY, ScheduleDayOfWeek.WEDNESDAY,
-        ScheduleDayOfWeek.THURSDAY, ScheduleDayOfWeek.FRIDAY
-    )) }
+    var selectedDays by remember {
+        mutableStateOf(
+            setOf(
+                ScheduleDayOfWeek.MONDAY, ScheduleDayOfWeek.TUESDAY, ScheduleDayOfWeek.WEDNESDAY,
+                ScheduleDayOfWeek.THURSDAY, ScheduleDayOfWeek.FRIDAY
+            )
+        )
+    }
     var requiresFocus by remember { mutableStateOf(false) }
     var bonusInput by remember { mutableStateOf("") }
 
@@ -53,128 +62,173 @@ fun AddScheduleSheet(
                 fontWeight = FontWeight.Bold
             )
 
-            // 1. 標題
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
                 label = { Text("行程名稱") },
-                placeholder = { Text("例如：英文課、寫作業") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
 
-            // 2. 時間設定 (簡化版：使用下拉選單或直接輸入，這裡先用簡單按鈕表示，之後可換成 TimePicker)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column {
-                    Text("開始時間", style = MaterialTheme.typography.labelMedium)
-                    TimeInputButton(startHour, startMinute) { h, m -> startHour = h; startMinute = m }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("開始時間", style = MaterialTheme.typography.bodySmall)
+                    TimeInputButton(startHour, startMinute) { h, m ->
+                        startHour = h
+                        startMinute = m
+                    }
                 }
-                Text("至", modifier = Modifier.padding(top = 16.dp))
-                Column {
-                    Text("結束時間", style = MaterialTheme.typography.labelMedium)
-                    TimeInputButton(endHour, endMinute) { h, m -> endHour = h; endMinute = m }
-                }
-            }
-
-            // 3. 重複週期
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("重複", style = MaterialTheme.typography.labelMedium)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    val days = listOf(
-                        "日" to ScheduleDayOfWeek.SUNDAY,
-                        "一" to ScheduleDayOfWeek.MONDAY,
-                        "二" to ScheduleDayOfWeek.TUESDAY,
-                        "三" to ScheduleDayOfWeek.WEDNESDAY,
-                        "四" to ScheduleDayOfWeek.THURSDAY,
-                        "五" to ScheduleDayOfWeek.FRIDAY,
-                        "六" to ScheduleDayOfWeek.SATURDAY
-                    )
-                    days.forEach { (label, day) ->
-                        val isSelected = day in selectedDays
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-                                .clickable {
-                                    selectedDays = if (isSelected) selectedDays - day else selectedDays + day
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = label,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
+                Text("～", modifier = Modifier.padding(top = 16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("結束時間", style = MaterialTheme.typography.bodySmall)
+                    TimeInputButton(endHour, endMinute) { h, m ->
+                        endHour = h
+                        endMinute = m
                     }
                 }
             }
 
-            // 4. 進階選項
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("重複週期", style = MaterialTheme.typography.titleSmall)
+                DayOfWeekSelector(selectedDays = selectedDays) { day ->
+                    selectedDays = if (selectedDays.contains(day)) {
+                        selectedDays - day
+                    } else {
+                        selectedDays + day
+                    }
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
-                    Text("專注模式", style = MaterialTheme.typography.bodyLarge)
-                    Text("行程開始時引導進入專注計時", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text("需要專注模式", style = MaterialTheme.typography.bodyLarge)
                 Switch(checked = requiresFocus, onCheckedChange = { requiresFocus = it })
             }
 
             OutlinedTextField(
                 value = bonusInput,
-                onValueChange = { bonusInput = it },
-                label = { Text("預設獎勵 (BABY 幣)") },
-                placeholder = { Text("選填") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                onValueChange = { if (it.all { char -> char.isDigit() }) bonusInput = it },
+                label = { Text("預設額外獎勵 (可選)") },
                 modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
             )
 
-            // 儲存按鈕
             Button(
                 onClick = {
-                    val bonus = bonusInput.toIntOrNull()
                     onSave(
                         ScheduleUiEvent.SaveSchedule(
-                            title = title.ifBlank { "未命名行程" },
+                            title = title,
                             startHour = startHour,
                             startMinute = startMinute,
                             endHour = endHour,
                             endMinute = endMinute,
                             repeatDays = selectedDays,
                             requiresFocus = requiresFocus,
-                            defaultBonus = bonus
+                            defaultBonus = bonusInput.toIntOrNull()
                         )
                     )
+                    onDismissRequest()
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = title.isNotBlank() && selectedDays.isNotEmpty()
             ) {
-                Text("儲存")
+                Text("儲存行程")
             }
         }
     }
 }
 
-// 暫時的時間輸入按鈕 (點擊跳出時鐘的佔位邏輯，實務上可串接 TimePickerDialog)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeInputButton(hour: Int, minute: Int, onTimeChange: (Int, Int) -> Unit) {
-    // 為了簡單呈現，點擊時小時自動 +1 作為展示
-    OutlinedButton(onClick = { 
-        val nextHour = (hour + 1) % 24
-        onTimeChange(nextHour, minute)
-    }) {
-        Text(String.format("%02d:%02d", hour, minute), style = MaterialTheme.typography.titleMedium)
+    var showDialog by remember { mutableStateOf(false) }
+    val timePickerState = rememberTimePickerState(
+        initialHour = hour,
+        initialMinute = minute,
+        is24Hour = true
+    )
+
+    OutlinedButton(
+        onClick = { showDialog = true },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            String.format(Locale.getDefault(), "%02d:%02d", hour, minute),
+            style = MaterialTheme.typography.titleMedium
+        )
+    }
+
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text("取消")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onTimeChange(timePickerState.hour, timePickerState.minute)
+                    showDialog = false
+                }) {
+                    Text("確定")
+                }
+            },
+            text = {
+                TimePicker(state = timePickerState)
+            }
+        )
+    }
+}
+
+@Composable
+private fun DayOfWeekSelector(
+    selectedDays: Set<ScheduleDayOfWeek>,
+    onDayToggle: (ScheduleDayOfWeek) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        val days = ScheduleDayOfWeek.entries
+        days.forEach { day ->
+            val isSelected = selectedDays.contains(day)
+            val dayName = when (day) {
+                ScheduleDayOfWeek.MONDAY -> "一"
+                ScheduleDayOfWeek.TUESDAY -> "二"
+                ScheduleDayOfWeek.WEDNESDAY -> "三"
+                ScheduleDayOfWeek.THURSDAY -> "四"
+                ScheduleDayOfWeek.FRIDAY -> "五"
+                ScheduleDayOfWeek.SATURDAY -> "六"
+                ScheduleDayOfWeek.SUNDAY -> "日"
+            }
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    .clickable { onDayToggle(day) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = dayName,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
     }
 }
