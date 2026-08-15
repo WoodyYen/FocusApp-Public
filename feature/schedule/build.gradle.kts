@@ -1,8 +1,9 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
-    // ⭐️ 關鍵：啟用 Compose 編譯器插件
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -10,19 +11,25 @@ android {
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
-    implementation(libs.core.ktx)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
+    // 跨模組依賴（DEP-001）
+    implementation(project(":core:data"))
+    implementation(project(":core:model"))
 
-    // 引入 Compose 核心套件
+    // Hilt 依賴注入（CONV-008）
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.hilt.navigation.compose)
+
+    // Lifecycle（collectAsStateWithLifecycle）
+    implementation(libs.androidx.lifecycle.runtime.compose)
+
+    // Compose 核心套件
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.material3)
 
-    // 認識我們自己的共用 UI (選用，等之後 core:ui 寫好再加也行)
-    // implementation(project(":core:ui"))
-}
+    // 測試套件
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+}

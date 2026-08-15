@@ -14,6 +14,13 @@ plugins {
 }
 // 👇 從這裡開始加入統一設定
 subprojects {
+    // 強制更新 kotlinx-metadata-jvm 以支援較新的 Kotlin 版本
+    configurations.all {
+        resolutionStrategy {
+            force("org.jetbrains.kotlinx:kotlinx-metadata-jvm:0.9.0")
+        }
+    }
+
     // 1. 專門設定 App 模組 (:app)
     plugins.withId("com.android.application") {
         extensions.configure<ApplicationExtension> {

@@ -13,7 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
-import com.nekouibeam.focusapp.feature.schedule.ScheduleScreen
+import com.nekouibeam.focusapp.feature.schedule.ScheduleRoute
 
 @Composable
 fun FocusAppMainScreen() {
@@ -35,15 +35,15 @@ fun FocusAppMainScreen() {
                     onToggleFocusMode = { println("🚀 切換專注模式被點擊了！") }
                 )
             }
-            // 讀書間
-            composable(Screen.Space.route) { PlaceholderScreen("讀書間 (多人連線)") }
+            // 家庭群組
+            composable(Screen.Group.route) { PlaceholderScreen("家庭群組 (家長與小孩關係、收發訊息)") }
             // 成就
             composable(Screen.Achievement.route) { PlaceholderScreen("成就頁面") }
             // 設定
             composable(Screen.Settings.route) { PlaceholderScreen("設定與家長模式") }
             // 行事曆
             composable(Screen.Calendar.route) {
-                ScheduleScreen() // 👉 這是來自 feature 模組的函數！
+                ScheduleRoute() // 👉 從 feature:schedule 模組注入 ViewModel
             }
         }
     }

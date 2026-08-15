@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 // 定義導航路由名稱
 sealed class Screen(val route: String, val title: String, val icon: ImageVector?) {
     data object Home : Screen("home", "首頁", Icons.Default.Home)
-    data object Space : Screen("space", "讀書間", Icons.Default.Person)
+    data object Group : Screen("group", "家庭群組", Icons.Default.Person)
     data object Achievement : Screen("achievement", "成就", Icons.Default.Star)
     data object Settings : Screen("settings", "設定", Icons.Default.Lock)
 
@@ -21,7 +21,7 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector?
 // 底部導航列的按鈕清單
 val bottomNavItems = listOf(
     Screen.Home,
-    Screen.Space,
+    Screen.Group,
     Screen.Achievement,
     Screen.Settings
 )
