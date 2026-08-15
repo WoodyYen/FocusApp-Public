@@ -18,7 +18,7 @@ import com.nekouibeam.focusapp.core.model.ScheduleDayOfWeek
 import java.util.Locale
 
 /**
- * 新增行程的 BottomSheet
+ * ?啣?銵???BottomSheet
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,7 +57,7 @@ fun AddScheduleSheet(
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             Text(
-                text = "新增行程",
+                text = "?啣?銵?",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -65,7 +65,7 @@ fun AddScheduleSheet(
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("行程名稱") },
+                label = { Text("銵??迂") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -76,15 +76,15 @@ fun AddScheduleSheet(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("開始時間", style = MaterialTheme.typography.bodySmall)
+                    Text("????", style = MaterialTheme.typography.bodySmall)
                     TimeInputButton(startHour, startMinute) { h, m ->
                         startHour = h
                         startMinute = m
                     }
                 }
-                Text("～", modifier = Modifier.padding(top = 16.dp))
+                Text("嚚?, modifier = Modifier.padding(top = 16.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("結束時間", style = MaterialTheme.typography.bodySmall)
+                    Text("蝯???", style = MaterialTheme.typography.bodySmall)
                     TimeInputButton(endHour, endMinute) { h, m ->
                         endHour = h
                         endMinute = m
@@ -93,7 +93,7 @@ fun AddScheduleSheet(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("重複週期", style = MaterialTheme.typography.titleSmall)
+                Text("???望?", style = MaterialTheme.typography.titleSmall)
                 DayOfWeekSelector(selectedDays = selectedDays) { day ->
                     selectedDays = if (selectedDays.contains(day)) {
                         selectedDays - day
@@ -108,18 +108,29 @@ fun AddScheduleSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("需要專注模式", style = MaterialTheme.typography.bodyLarge)
+                Text("?閬?瘜冽芋撘?, style = MaterialTheme.typography.bodyLarge)
                 Switch(checked = requiresFocus, onCheckedChange = { requiresFocus = it })
             }
 
             OutlinedTextField(
                 value = bonusInput,
                 onValueChange = { if (it.all { char -> char.isDigit() }) bonusInput = it },
-                label = { Text("預設額外獎勵 (可選)") },
+                label = { Text("?身憿?? (?舫)") },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
             )
+
+            val isTimeValid = (startHour * 60 + startMinute) < (endHour * 60 + endMinute)
+            
+            if (!isTimeValid) {
+                Text(
+                    text = "開始時間必須早於結束時間",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
 
             Button(
                 onClick = {
@@ -138,9 +149,9 @@ fun AddScheduleSheet(
                     onDismissRequest()
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = title.isNotBlank() && selectedDays.isNotEmpty()
+                enabled = title.isNotBlank() && selectedDays.isNotEmpty() && isTimeValid
             ) {
-                Text("儲存行程")
+                Text("?脣?銵?")
             }
         }
     }
@@ -171,7 +182,7 @@ private fun TimeInputButton(hour: Int, minute: Int, onTimeChange: (Int, Int) -> 
             onDismissRequest = { showDialog = false },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text("取消")
+                    Text("??")
                 }
             },
             confirmButton = {
@@ -179,7 +190,7 @@ private fun TimeInputButton(hour: Int, minute: Int, onTimeChange: (Int, Int) -> 
                     onTimeChange(timePickerState.hour, timePickerState.minute)
                     showDialog = false
                 }) {
-                    Text("確定")
+                    Text("蝣箏?")
                 }
             },
             text = {
@@ -202,13 +213,13 @@ private fun DayOfWeekSelector(
         days.forEach { day ->
             val isSelected = selectedDays.contains(day)
             val dayName = when (day) {
-                ScheduleDayOfWeek.MONDAY -> "一"
-                ScheduleDayOfWeek.TUESDAY -> "二"
-                ScheduleDayOfWeek.WEDNESDAY -> "三"
-                ScheduleDayOfWeek.THURSDAY -> "四"
-                ScheduleDayOfWeek.FRIDAY -> "五"
-                ScheduleDayOfWeek.SATURDAY -> "六"
-                ScheduleDayOfWeek.SUNDAY -> "日"
+                ScheduleDayOfWeek.MONDAY -> "銝"
+                ScheduleDayOfWeek.TUESDAY -> "鈭?
+                ScheduleDayOfWeek.WEDNESDAY -> "銝?
+                ScheduleDayOfWeek.THURSDAY -> "??
+                ScheduleDayOfWeek.FRIDAY -> "鈭?
+                ScheduleDayOfWeek.SATURDAY -> "??
+                ScheduleDayOfWeek.SUNDAY -> "??
             }
             Box(
                 modifier = Modifier
