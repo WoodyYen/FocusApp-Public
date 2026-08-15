@@ -28,4 +28,8 @@ class UserSessionDataSource @Inject constructor(
     suspend fun setActiveAccount(accountId: String) {
         dataStore.edit { prefs -> prefs[Keys.ACTIVE_ACCOUNT_ID] = accountId }
     }
+
+    suspend fun clearAll() {
+        dataStore.edit { it.clear() }
+    }
 }

@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -24,15 +26,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nekouibeam.focusapp.core.model.LocalAccount
 import com.nekouibeam.focusapp.core.model.Relationship
 import com.nekouibeam.focusapp.core.model.RelationshipStatus
 import com.nekouibeam.focusapp.core.model.RelationshipType
@@ -164,9 +171,69 @@ private fun GroupContent(
                 HistoryRow(rel, state.myAccountId)
             }
         }
+
+        item { Spacer(Modifier.height(32.dp)) }
+        item { TestingToolsSection(state.allLocalAccounts, state.myAccountId, onEvent) }
     }
 
     state.addDialog?.let { dialog -> AddRelationshipDialog(dialog, onEvent) }
+}
+
+@Composable
+private fun TestingToolsSection(
+    accounts: List<LocalAccount>,
+    currentId: String,
+    onEvent: (GroupUiEvent) -> Unit
+) {
+    val clipboardManager = LocalClipboardManager.current
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+        shape = FocusShapes.medium
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("🛠️ 開發者測試工具", style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(8.dp))
+            Text("快速切換身分：", style = MaterialTheme.typography.bodySmall)
+            Column {
+                accounts.forEachIndexed { index, acc ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            "帳號 ${index + 1} (${acc.accountId})",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (acc.accountId == currentId) MaterialTheme.colorScheme.primary else Color.Unspecified
+                        )
+                        Row {
+                            TextButton(onClick = {
+                                clipboardManager.setText(AnnotatedString(acc.accountId))
+                                onEvent(GroupUiEvent.ShowMessage("已複製 ID: ${acc.accountId}"))
+                            }) {
+                                Text("複製ID")
+                            }
+                            if (acc.accountId != currentId) {
+                                TextButton(onClick = { onEvent(GroupUiEvent.SwitchAccount(acc.accountId)) }) {
+                                Text("切換")
+                                }
+                            } else {
+                                Text("（目前）", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 14.dp, end = 12.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            FocusSecondaryButton(
+                text = "＋ 建立測試帳號",
+                onClick = { onEvent(GroupUiEvent.CreateTestAccount("帳號 ${accounts.size + 1}")) },
+                height = 36.dp,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
 }
 
 @Composable
@@ -255,7 +322,7 @@ private fun AddRelationshipDialog(dlg: AddRelationshipDialogState, onEvent: (Gro
                 OutlinedTextField(
                     value = dlg.accountIdInput,
                     onValueChange = { onEvent(GroupUiEvent.AccountIdInputChanged(it)) },
-                    label = { Text("對方的帳號") },
+                    label = { Text("對方的帳號ID") },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()

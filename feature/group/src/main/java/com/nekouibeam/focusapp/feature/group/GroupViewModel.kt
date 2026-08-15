@@ -2,6 +2,7 @@ package com.nekouibeam.focusapp.feature.group
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nekouibeam.focusapp.core.data.repository.AccountRepository
 import com.nekouibeam.focusapp.core.data.repository.RelationshipRepository
 import com.nekouibeam.focusapp.core.data.repository.SessionRepository
 import com.nekouibeam.focusapp.core.model.RelationshipStatus
@@ -22,7 +23,8 @@ import javax.inject.Inject
 @HiltViewModel
 class GroupViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
-    private val relationshipRepository: RelationshipRepository
+    private val relationshipRepository: RelationshipRepository,
+    private val accountRepository: AccountRepository
 ) : ViewModel() {
 
     private val addDialog = MutableStateFlow<AddRelationshipDialogState?>(null)
@@ -33,8 +35,9 @@ class GroupViewModel @Inject constructor(
     val uiState: StateFlow<GroupUiState> = combine(
         sessionRepository.session,
         relationshipRepository.observeMyRelationships(),
+        accountRepository.observeAccounts(),
         addDialog
-    ) { session, relationships, dialog ->
+    ) { session, relationships, accounts, dialog ->
         val me = session.userId
         GroupUiState.Content(
             myAccountId = me,
@@ -53,7 +56,8 @@ class GroupViewModel @Inject constructor(
                 it.toAccountId == me && it.status == RelationshipStatus.PENDING
             },
             history = relationships.filter { it.status != RelationshipStatus.PENDING },
-            addDialog = dialog
+            addDialog = dialog,
+            allLocalAccounts = accounts
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GroupUiState.Loading)
 
@@ -67,6 +71,15 @@ class GroupViewModel @Inject constructor(
                 addDialog.update { it?.copy(type = event.type) }
             GroupUiEvent.SendInvite -> sendInvite()
             is GroupUiEvent.Respond -> respond(event.relationshipId, event.accept)
+            is GroupUiEvent.SwitchAccount -> viewModelScope.launch {
+                accountRepository.switchActive(event.accountId)
+            }
+            is GroupUiEvent.CreateTestAccount -> viewModelScope.launch {
+                accountRepository.createAccount(event.name)
+            }
+            is GroupUiEvent.ShowMessage -> viewModelScope.launch {
+                _effects.send(GroupEffect.ShowMessage(event.message))
+            }
         }
     }
 

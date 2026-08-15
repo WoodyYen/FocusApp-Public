@@ -1,5 +1,6 @@
 package com.nekouibeam.focusapp.feature.group
 
+import com.nekouibeam.focusapp.core.model.LocalAccount
 import com.nekouibeam.focusapp.core.model.Relationship
 import com.nekouibeam.focusapp.core.model.RelationshipType
 
@@ -17,7 +18,8 @@ sealed interface GroupUiState {
         val myFriends: List<Relationship> = emptyList(),    // 我的朋友
         val incomingRequests: List<Relationship> = emptyList(),
         val history: List<Relationship> = emptyList(),      // 收藏夾：已回應的關係紀錄
-        val addDialog: AddRelationshipDialogState? = null
+        val addDialog: AddRelationshipDialogState? = null,
+        val allLocalAccounts: List<LocalAccount> = emptyList() // 測試工具用
     ) : GroupUiState
 }
 
@@ -34,6 +36,11 @@ sealed interface GroupUiEvent {
     data class TypeChanged(val type: RelationshipType) : GroupUiEvent
     data object SendInvite : GroupUiEvent
     data class Respond(val relationshipId: String, val accept: Boolean) : GroupUiEvent
+
+    // 測試工具用
+    data class SwitchAccount(val accountId: String) : GroupUiEvent
+    data class CreateTestAccount(val name: String) : GroupUiEvent
+    data class ShowMessage(val message: String) : GroupUiEvent
 }
 
 sealed interface GroupEffect {
